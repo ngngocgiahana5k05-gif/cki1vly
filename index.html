@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Vật lý - Trắc nghiệm (Phần 1 & 2)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #263348;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .container { max-width: 820px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; color: #f8fafc; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--accent); color: #fff; }
+    button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+    button.primary:hover { background: var(--accent-hover); }
+    button.danger { border-color: var(--bad); color: #fca5a5; }
+    button.danger:hover { background: var(--bad-bg); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .stats {
+      margin-left: auto;
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .stats b { color: var(--text); }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .badge.mode-wrong {
+      background: var(--bad-bg);
+      color: #fca5a5;
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .q-title { font-weight: 600; margin-bottom: 12px; font-size: 1rem; color: #f8fafc; }
+    .options { display: grid; gap: 8px; }
+    .opt {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--accent); }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok); color: #bbf7d0; }
+    .opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: #fecaca; }
+    .tf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .tf-text { flex: 1 1 260px; font-size: 0.93rem; }
+    .tf-btns { display: flex; gap: 6px; }
+    .tf-btn { padding: 6px 14px; font-size: 0.85rem; }
+    .tf-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: #bbf7d0; }
+    .tf-btn.wrong { background: var(--bad-bg); border-color: var(--bad); color: #fecaca; }
+    .explain {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #0b1220;
+      border-left: 3px solid var(--accent);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .explain.show { display: block; }
+    .tip {
+      color: #fde68a;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .empty {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ôn tập Vật lý — Trắc nghiệm (Phần 1 & 2)</h1>
+      <p class="sub">Chế độ mặc định: <b>Luyện tập</b> (chọn đáp án hiện ngay mẹo nhớ & giải thích chi tiết). Đã bỏ Phần 3 trả lời ngắn.</p>
+      <div class="toolbar">
+        <button class="primary" onclick="shuffleQuestions()">🔀 Xáo trộn câu hỏi</button>
+        <button class="danger" id="btnRetryWrong" onclick="toggleWrongMode()">❌ Làm lại câu sai (0)</button>
+        <button onclick="resetAll()">↺ Làm lại từ đầu</button>
+        <div class="stats">
+          <span>Đã làm: <b id="statDone">0</b></span>
+          <span>Đúng: <b id="statRight" style="color:var(--ok)">0</b></span>
+          <span>Sai: <b id="statWrong" style="color:var(--bad)">0</b></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" id="tabAll" onclick="setFilter('all')">Tất cả</button>
+      <button class="tab" id="tabP1" onclick="setFilter('p1')">Phần 1: Nhiều lựa chọn</button>
+      <button class="tab" id="tabP2" onclick="setFilter('p2')">Phần 2: Đúng / Sai</button>
+    </div>
+
+    <div id="quizArea"></div>
+  </div>
+
+  <script>
+    const RAW_QUESTIONS = [
+      // ===== PHẦN 1: TRẮC NGHIỆM NHIỀU LỰA CHỌN =====
+      {
+        id: "p1_1", part: "p1", type: "mcq",
+        q: "Câu 1 (P1): Dao động điều hòa là",
+        opts: [
+          "A. dao động được mô tả bằng định luật hàm sin hay hàm cos theo thời gian.",
+          "B. chuyển động tuần hoàn trong không gian, lặp đi lặp lại xung quanh một vị trí cố định.",
+          "C. dao động có năng lượng không đổi theo thời gian.",
+          "D. dao động được lặp đi lặp lại như cũ sau những khoảng thời gian bằng nhau."
+        ],
+        ans: 0,
+        tip: "Điều hòa = hàm sin hoặc cos theo thời gian.",
+        exp: "Theo định nghĩa, dao động điều hòa là dao động mà li độ của vật được mô tả bằng định luật hàm sin hoặc cosin theo thời gian: x = Acos(ωt + φ)."
+      },
+      {
+        id: "p1_2", part: "p1", type: "mcq",
+        q: "Câu 2 (P1): Tần số dao động điều hòa là",
+        opts: [
+          "A. số dao động toàn phần vật thực hiện được trong 1 s.",
+          "B. số dao động toàn phần vật thực hiện được trong một chu kỳ.",
+          "C. khoảng thời gian ngắn nhất để vật trở lại vị trí ban đầu.",
+          "D. khoảng thời gian vật thực hiện hết một dao động toàn phần."
+        ],
+        ans: 0,
+        tip: "Tần số (f) = SỐ dao động trong 1 giây; Chu kì (T) = THỜI GIAN 1 dao động.",
+        exp: "Đáp án A là định nghĩa tần số f (đơn vị Hz). Đáp án D là định nghĩa chu kì T. Đáp án B luôn bằng 1, còn C thiếu yếu tố chiều chuyển động."
+      },
+      {
+        id: "p1_3", part: "p1", type: "mcq",
+        q: "Câu 3 (P1): Pha của dao động được dùng để xác định",
+        opts: [
+          "A. biên độ dao động.",
+          "B. tần số dao động.",
+          "C. trạng thái dao động.",
+          "D. chu kì dao động."
+        ],
+        ans: 2,
+        tip: "Pha (ωt + φ) → xác định TRẠNG THÁI (vị trí & chiều chuyển động).",
+        exp: "Tại thời điểm t, pha dao động (ωt + φ) cho biết vật đang ở li độ nào và chuyển động theo chiều nào, tức là xác định trạng thái dao động."
+      },
+      {
+        id: "p1_4", part: "p1", type: "mcq",
+        q: "Câu 4 (P1): Biên độ dao động của một vật dao động điều hòa là",
+        opts: [
+          "A. quãng đường vật đi trong 1 chu kỳ dao động.",
+          "B. quãng đường vật đi được trong nửa chu kỳ dao động.",
+          "C. độ dời lớn nhất của vật trong quá trình dao động.",
+          "D. độ dài quỹ đạo chuyển động của vật."
+        ],
+        ans: 2,
+        tip: "Biên độ A = độ dời lớn nhất (quỹ đạo L = 2A; 1 chu kì S = 4A).",
+        exp: "Biên độ A là giá trị cực đại của li độ (độ dời lớn nhất tính từ VTCB). Chiều dài quỹ đạo là L = 2A."
+      },
+      {
+        id: "p1_5", part: "p1", type: "mcq",
+        q: "Câu 5 (P1): Khi một chất điểm dao động điều hòa thì li độ của chất điểm là",
+        opts: [
+          "A. một hàm sin của thời gian.",
+          "B. là một hàm tan của thời gian.",
+          "C. là một hàm bậc nhất của thời gian.",
+          "D. là một hàm bậc hai của thời gian."
+        ],
+        ans: 0,
+        tip: "Li độ x chỉ là hàm sin hoặc cos theo thời gian.",
+        exp: "Phương trình li độ của dao động điều hòa có dạng x = Acos(ωt + φ) hoặc x = Asin(ωt + φ)."
+      },
+      {
+        id: "p1_6", part: "p1", type: "mcq",
+        q: "Câu 6 (P1): Dao động điều hòa là",
+        opts: [
+          "A. dao động được mô tả bằng định luật hàm sin hay hàm cos theo thời gian.",
+          "B. chuyển động tuần hoàn trong không gian, lặp đi lặp lại xung quanh một vị trí cố định.",
+          "C. dao động có năng lượng không đổi theo thời gian.",
+          "D. dao động được lặp đi lặp lại như cũ sau những khoảng thời gian bằng nhau."
+        ],
+        ans: 0,
+        tip: "Điều hòa = sin / cos theo thời gian.",
+        exp: "Theo định nghĩa SGK, dao động điều hòa là dao động mà li độ của vật là một hàm côsin (hoặc sin) của thời gian."
+      },
+      {
+        id: "p1_7", part: "p1", type: "mcq",
+        q: "Câu 7 (P1): Chu kì dao động điều hòa là",
+        opts: [
+          "A. số dao động toàn phần vật thực hiện được trong 1 s.",
+          "B. khoảng thời gian để vật đi từ bên này sang bên kia của quỹ đạo chuyển động.",
+          "C. khoảng thời gian ngắn nhất để vật trở lại vị trí ban đầu.",
+          "D. khoảng thời gian ngắn nhất để vật lặp lại trạng thái dao động."
+        ],
+        ans: 3,
+        tip: "Chu kì = thời gian ngắn nhất lặp lại TRẠNG THÁI (cả vị trí và chiều).",
+        exp: "Đáp án A là tần số f. Đáp án B là T/2. Đáp án C thiếu chiều chuyển động; phải lặp lại cả trạng thái dao động mới là 1 chu kì T."
+      },
+      {
+        id: "p1_8", part: "p1", type: "mcq",
+        q: "Câu 8 (P1): Một chất điểm dao động điều hòa với phương trình x = Acos(ωt + φ), trong đó A, ω là các hằng số dương. Pha của dao động ở thời điểm t là",
+        opts: ["A. ωt + φ.", "B. ω.", "C. φ.", "D. ωt."],
+        ans: 0,
+        tip: "Cả cụm (ωt + φ) là pha dao động; φ riêng lẻ là pha ban đầu.",
+        exp: "Trong x = Acos(ωt + φ): A là biên độ, ω là tần số góc, φ là pha ban đầu, còn (ωt + φ) là pha của dao động tại thời điểm t."
+      },
+      {
+        id: "p1_1_g", part: "p1", type: "mcq",
+        q: "Câu 1 (đồ thị PR - P1): Đồ thị dưới đây biểu diễn sự phụ thuộc của li độ x vào thời gian của một vật dao động điều hòa. Đoạn PR trên trục thời gian t biểu thị",
+        opts: ["A. một phần hai chu kì.", "B. hai lần tần số.", "C. một phần hai tần số.", "D. hai lần chu kì."],
+        ans: 0,
+        tip: "Từ VTCB đi xuống đáy rồi quay lại VTCB = nửa vòng = T/2.",
+        exp: "Đoạn PR đi qua đúng một nửa hình sin (từ x = 0 qua biên âm về lại x = 0), nên khoảng thời gian đó bằng T/2."
+      },
+      {
+        id: "p1_11", part: "p1", type: "mcq",
+        q: "Câu 11 (P1): Trong dao động điều hòa thì li độ, vận tốc và gia tốc là những đại lượng biến đổi theo hàm sin hoặc côsin theo thời gian và",
+        opts: ["A. cùng biên độ.", "B. cùng pha ban đầu.", "C. cùng chu kì.", "D. cùng pha dao động."],
+        ans: 2,
+        tip: "x, v, a luôn CÙNG TẦN SỐ, CÙNG CHU KÌ (chỉ lệch pha nhau).",
+        exp: "x, v, a có cùng tần số góc ω nên cùng chu kì T và tần số f, nhưng khác biên độ và lệch pha nhau."
+      },
+      {
+        id: "p1_12", part: "p1", type: "mcq",
+        q: "Câu 12 (P1): Một vật nhỏ khối lượng 100 g dao động theo phương trình x = 8cos(10t) (x tính bằng cm, t tính bằng s). Động năng cực đại của vật bằng",
+        opts: ["A. 32 mJ.", "B. 64 mJ.", "C. 16 mJ.", "D. 128 mJ."],
+        ans: 0,
+        tip: "Wđmax = W = ½mω²A² (đổi g → kg, cm → m).",
+        exp: "m = 0,1 kg; ω = 10 rad/s; A = 0,08 m ⇒ Wđmax = ½·0,1·10²·0,08² = 0,032 J = 32 mJ."
+      },
+      {
+        id: "p1_13", part: "p1", type: "mcq",
+        q: "Câu 13 (P1): Cơ năng của một vật dao động điều hòa",
+        opts: [
+          "A. biến thiên tuần hoàn theo thời gian với chu kì bằng một nửa chu kì dao động của vật.",
+          "B. tăng gấp đôi khi biên độ dao động của vật tăng gấp đôi.",
+          "C. bằng động năng của vật khi vật tới vị trí cân bằng.",
+          "D. biến thiên tuần hoàn theo thời gian với chu kì bằng chu kì dao động của vật."
+        ],
+        ans: 2,
+        tip: "Cơ năng không đổi: W = Wđ(VTCB) = Wt(biên).",
+        exp: "Cơ năng được bảo toàn (không biến thiên theo thời gian) và tỉ lệ với A². Khi qua VTCB, thế năng bằng 0 nên W = Wđ."
+      },
+      {
+        id: "p1_14", part: "p1", type: "mcq",
+        q: "Câu 14 (P1): Một chất điểm có khối lượng 200 g dao động điều hòa quanh VTCB O, phương trình x = 8cos(10t) (cm), t tính bằng giây. Lấy gốc thế năng tại O. Cơ năng của chất điểm là",
+        opts: ["A. 64 mJ.", "B. 64 J.", "C. 128 mJ.", "D. 128 J."],
+        ans: 0,
+        tip: "W = ½mω²A² = ½ · 0,2 · 100 · 0,0064 = 0,064 J = 64 mJ.",
+        exp: "m = 0,2 kg; ω = 10 rad/s; A = 0,08 m ⇒ W = ½·0,2·10²·0,08² = 0,064 J = 64 mJ."
+      },
+      {
+        id: "p1_15", part: "p1", type: "mcq",
+        q: "Câu 15 (P1): Một vật khối lượng 100 g dao động điều hòa theo phương trình x = 4cos(2πt - π/3) (cm). Lấy π² = 10, gốc thế năng tại VTCB. Khi vật có li độ 1 cm thì thế năng của vật là",
+        opts: ["A. 3,2 mJ.", "B. 0,2 mJ.", "C. 3 mJ.", "D. 0,4 mJ."],
+        ans: 1,
+        tip: "Wt = ½mω²x² = ½ · 0,1 · 40 · 0,01² = 0,2 mJ.",
+        exp: "m = 0,1 kg; ω = 2π ⇒ ω² = 40; x = 0,01 m ⇒ Wt = ½·0,1·40·0,01² = 2·10⁻⁴ J = 0,2 mJ."
+      },
+      {
+        id: "p1_16", part: "p1", type: "mcq",
+        q: "Câu 16 (P1): Chu kì dao động của con lắc lò xo phụ thuộc vào",
+        opts: ["A. gia tốc của sự rơi tự do.", "B. biên độ của dao động.", "C. điều kiện kích thích ban đầu.", "D. khối lượng của vật nặng."],
+        ans: 3,
+        tip: "T = 2π√(m/k) → chỉ phụ thuộc m và k.",
+        exp: "Chu kì con lắc lò xo là T = 2π√(m/k), chỉ phụ thuộc khối lượng m và độ cứng k."
+      },
+      {
+        id: "p1_17", part: "p1", type: "mcq",
+        q: "Câu 17 (P1): Chu kì của con lắc đơn dao động điều hòa không có đặc điểm nào sau đây?",
+        opts: [
+          "A. Tỉ lệ nghịch với căn bậc hai của gia tốc trọng trường.",
+          "B. Phụ thuộc vào biên độ dao động.",
+          "C. Không phụ thuộc vào khối lượng con lắc.",
+          "D. Tỉ lệ với căn bậc hai chiều dài của nó."
+        ],
+        ans: 1,
+        tip: "T = 2π√(l/g) → KHÔNG phụ thuộc m và biên độ.",
+        exp: "Với dao động nhỏ, chu kì con lắc đơn T = 2π√(l/g) không phụ thuộc khối lượng và biên độ."
+      },
+      {
+        id: "p1_18", part: "p1", type: "mcq",
+        q: "Câu 18 (P1): Một con lắc lò xo gồm vật khối lượng m và lò xo độ cứng k dao động điều hòa. Nếu tăng độ cứng k lên 2 lần và giảm khối lượng m đi 8 lần thì tần số dao động của vật sẽ",
+        opts: ["A. tăng 4 lần.", "B. giảm 2 lần.", "C. tăng 2 lần.", "D. giảm 4 lần."],
+        ans: 0,
+        tip: "f ∝ √(k/m) → √(2 / (1/8)) = √16 = 4.",
+        exp: "f = (1/2π)√(k/m). Khi k' = 2k, m' = m/8 ⇒ f' = √16 · f = 4f (tăng 4 lần)."
+      },
+      {
+        id: "p1_19", part: "p1", type: "mcq",
+        q: "Câu 19 (P1): Con lắc đơn dao động điều hòa, khi tăng chiều dài của con lắc lên 4 lần thì tần số dao động của con lắc sẽ",
+        opts: ["A. tăng lên 2 lần.", "B. giảm đi 2 lần.", "C. tăng lên 4 lần.", "D. giảm đi 4 lần."],
+        ans: 1,
+        tip: "f ∝ 1/√l → l tăng 4 thì f giảm √4 = 2 lần.",
+        exp: "f = (1/2π)√(g/l). Khi l tăng 4 lần ⇒ √l tăng 2 lần ⇒ f giảm 2 lần."
+      },
+      {
+        id: "p1_20", part: "p1", type: "mcq",
+        q: "Câu 20 (P1): Một vật dao động tắt dần có các đại lượng giảm liên tục theo thời gian là",
+        opts: ["A. biên độ và gia tốc.", "B. li độ và tốc độ.", "C. biên độ và năng lượng.", "D. biên độ và tốc độ."],
+        ans: 2,
+        tip: "Tắt dần = biên độ (A) và năng lượng (W) giảm liên tục.",
+        exp: "Ma sát/lực cản làm tiêu hao năng lượng nên cả biên độ và cơ năng đều giảm dần theo thời gian."
+      },
+      {
+        id: "p1_21", part: "p1", type: "mcq",
+        q: "Câu 21 (P1): Dao động cưỡng bức có",
+        opts: [
+          "A. tần số nhỏ hơn tần số của lực cưỡng bức.",
+          "B. biên độ giảm dần theo thời gian.",
+          "C. biên độ không đổi theo thời gian.",
+          "D. tần số lớn hơn tần số của lực cưỡng bức."
+        ],
+        ans: 2,
+        tip: "Cưỡng bức: tần số = f_lực, biên độ KHÔNG ĐỔI theo thời gian.",
+        exp: "Ở giai đoạn ổn định, dao động cưỡng bức có tần số bằng tần số lực cưỡng bức và biên độ không đổi."
+      },
+      {
+        id: "p1_22", part: "p1", type: "mcq",
+        q: "Câu 22 (P1): Khi một con lắc lò xo đang dao động tắt dần do tác dụng của lực ma sát thì cơ năng của con lắc chuyển hóa dần thành",
+        opts: ["A. nhiệt năng.", "B. điện năng.", "C. quang năng.", "D. hóa năng."],
+        ans: 0,
+        tip: "Ma sát sinh nhiệt → cơ năng chuyển hóa thành nhiệt năng.",
+        exp: "Công của lực ma sát làm cơ năng chuyển hóa dần thành nhiệt năng."
+      },
+      {
+        id: "p1_23", part: "p1", type: "mcq",
+        q: "Câu 23 (P1): Phát biểu nào dưới đây về dao động tắt dần là sai?",
+        opts: [
+          "A. Tần số dao động càng lớn thì quá trình dao động tắt dần càng nhanh.",
+          "B. Lực ma sát, lực cản sinh công làm tiêu hao dần năng lượng của dao động.",
+          "C. Lực cản hoặc lực ma sát càng lớn thì quá trình dao động tắt dần càng kéo dài.",
+          "D. Dao động có biên độ giảm dần do lực ma sát, lực cản của môi trường tác dụng lên vật dao động."
+        ],
+        ans: 2,
+        tip: "Ma sát càng lớn thì tắt CÀNG NHANH, không thể kéo dài.",
+        exp: "Lực cản càng lớn thì năng lượng mất càng nhanh, nên dao động tắt dần càng nhanh."
+      },
+      {
+        id: "p1_24", part: "p1", type: "mcq",
+        q: "Câu 24 (P1): Mối liên hệ giữa bước sóng λ, vận tốc truyền sóng v, chu kì T và tần số f của một sóng là",
+        opts: ["A. f = 1/T = v/λ.", "B. v = 1/f = T/λ.", "C. λ = T/v = f/v.", "D. λ = v/T = v·f."],
+        ans: 0,
+        tip: "λ = v·T = v/f ⇒ f = 1/T = v/λ.",
+        exp: "Từ công thức bước sóng λ = v·T = v/f, suy ra f = 1/T = v/λ."
+      },
+      {
+        id: "p1_25", part: "p1", type: "mcq",
+        q: "Câu 25 (P1): Đại lượng nào sau đây của sóng luôn có giá trị bằng quãng đường mà sóng truyền được trong một chu kì?",
+        opts: ["A. tần số của sóng.", "B. tốc độ của sóng.", "C. biên độ của sóng.", "D. bước sóng."],
+        ans: 3,
+        tip: "Bước sóng = quãng đường sóng truyền trong 1 chu kì (λ = vT).",
+        exp: "Định nghĩa bước sóng λ là quãng đường sóng truyền được trong một chu kì T."
+      },
+      {
+        id: "p1_26", part: "p1", type: "mcq",
+        q: "Câu 26 (P1): Một sóng cơ truyền dọc theo trục Ox có phương trình u = Acos(20πt - πx) (cm), với t tính bằng s. Tần số của sóng này bằng",
+        opts: ["A. 15 Hz.", "B. 10 Hz.", "C. 5 Hz.", "D. 20 Hz."],
+        ans: 1,
+        tip: "f = ω / (2π) = 20π / 2π = 10 Hz.",
+        exp: "ω = 20π rad/s ⇒ f = ω/(2π) = 10 Hz."
+      },
+      {
+        id: "p1_27", part: "p1", type: "mcq",
+        q: "Câu 27 (P1): Siêu âm có tần số",
+        opts: [
+          "A. lớn hơn 20 kHz và tai người không nghe được.",
+          "B. nhỏ hơn 16 Hz và tai người không nghe được.",
+          "C. nhỏ hơn 16 Hz và tai người nghe được.",
+          "D. lớn hơn 20 kHz và tai người nghe được."
+        ],
+        ans: 0,
+        tip: "Nghe được: 16 Hz → 20 kHz. Hạ âm < 16 Hz. Siêu âm > 20 kHz.",
+        exp: "Siêu âm có tần số > 20 kHz, tai người không nghe được."
+      },
+      {
+        id: "p1_28", part: "p1", type: "mcq",
+        q: "Câu 28 (P1): Âm thanh",
+        opts: [
+          "A. truyền được trong chất rắn, chất lỏng và chất khí.",
+          "B. không truyền được trong chất rắn.",
+          "C. truyền được trong chất rắn, chất lỏng, chất khí và cả chân không.",
+          "D. chỉ truyền trong chất khí."
+        ],
+        ans: 0,
+        tip: "Âm là sóng cơ → KHÔNG truyền trong chân không.",
+        exp: "Sóng âm truyền được trong rắn, lỏng, khí và không truyền được trong chân không."
+      },
+      {
+        id: "p1_29", part: "p1", type: "mcq",
+        q: "Câu 29 (P1): Lượng năng lượng được sóng âm truyền trong một đơn vị thời gian qua một đơn vị diện tích đặt vuông góc với phương truyền âm gọi là",
+        opts: ["A. cường độ âm.", "B. tốc độ truyền âm.", "C. tần số âm.", "D. năng lượng âm."],
+        ans: 0,
+        tip: "I = P/S = cường độ âm (W/m²).",
+        exp: "Cường độ âm là năng lượng sóng âm truyền qua một đơn vị diện tích vuông góc với phương truyền âm trong một đơn vị thời gian."
+      },
+      {
+        id: "p1_30", part: "p1", type: "mcq",
+        q: "Câu 30 (P1): Cơ thể con người có thân nhiệt 37°C là một nguồn phát ra",
+        opts: ["A. tia hồng ngoại.", "B. tia Rơn-ghen.", "C. tia gamma.", "D. tia tử ngoại."],
+        ans: 0,
+        tip: "Cơ thể 37°C phát tia hồng ngoại.",
+        exp: "Mọi vật có nhiệt độ cao hơn môi trường (như cơ thể 37°C) đều phát bức xạ hồng ngoại."
+      },
+      {
+        id: "p1_31", part: "p1", type: "mcq",
+        q: "Câu 31 (P1): Tia nào sau đây thường được sử dụng trong các bộ điều khiển từ xa để điều khiển hoạt động của tivi, quạt điện, máy điều hòa nhiệt độ?",
+        opts: ["A. Tia γ.", "B. Tia tử ngoại.", "C. Tia X.", "D. Tia hồng ngoại."],
+        ans: 3,
+        tip: "Remote tivi / điều hòa = tia hồng ngoại.",
+        exp: "Điều khiển từ xa sử dụng tia hồng ngoại."
+      },
+      {
+        id: "p1_32", part: "p1", type: "mcq",
+        q: "Câu 32 (P1): Tia Rơn-ghen (tia X) có",
+        opts: [
+          "A. cùng bản chất với tia tử ngoại.",
+          "B. tần số nhỏ hơn tần số của tia hồng ngoại.",
+          "C. điện tích âm nên nó bị lệch trong điện trường và từ trường.",
+          "D. cùng bản chất với sóng âm."
+        ],
+        ans: 0,
+        tip: "Tia X, tử ngoại, hồng ngoại đều là sóng điện từ.",
+        exp: "Tia X và tia tử ngoại cùng bản chất là sóng điện từ, không mang điện."
+      },
+      {
+        id: "p1_33", part: "p1", type: "mcq",
+        q: "Câu 33 (P1): Khi nói về tia hồng ngoại, phát biểu nào sau đây sai?",
+        opts: [
+          "A. Tia hồng ngoại có bản chất là sóng điện từ.",
+          "B. Tia hồng ngoại có tần số nhỏ hơn tần số của ánh sáng tím.",
+          "C. Tia hồng ngoại là các bức xạ nhìn thấy được.",
+          "D. Tác dụng nổi bật của tia hồng ngoại là tác dụng nhiệt."
+        ],
+        ans: 2,
+        tip: "Hồng ngoại = MẮT KHÔNG NHÌN THẤY.",
+        exp: "Tia hồng ngoại nằm ngoài vùng ánh sáng nhìn thấy (bước sóng lớn hơn ánh sáng đỏ)."
+      },
+      {
+        id: "p1_34", part: "p1", type: "mcq",
+        q: "Câu 34 (P1): Trong thí nghiệm giao thoa sóng nước, tốc độ truyền sóng là 1,5 m/s, cần rung có tần số 40 Hz. Khoảng cách giữa hai điểm cực đại giao thoa cạnh nhau trên đoạn thẳng S₁S₂ là",
+        opts: ["A. 1,875 cm.", "B. 3,75 cm.", "C. 60 m.", "D. 30 m."],
+        ans: 0,
+        tip: "2 cực đại liên tiếp trên S₁S₂ cách nhau λ/2.",
+        exp: "λ = v/f = 1,5/40 = 0,0375 m = 3,75 cm ⇒ λ/2 = 1,875 cm."
+      },
+      {
+        id: "p1_35", part: "p1", type: "mcq",
+        q: "Câu 35 (P1): Hai sóng phát ra từ hai nguồn kết hợp. Cực đại giao thoa nằm tại các điểm có hiệu khoảng cách tới hai nguồn sóng bằng",
+        opts: [
+          "A. một ước số của bước sóng.",
+          "B. một bội số nguyên của bước sóng.",
+          "C. một bội số lẻ của nửa bước sóng.",
+          "D. một ước số của nửa bước sóng."
+        ],
+        ans: 1,
+        tip: "Cực đại = kλ (bội nguyên); Cực tiểu = (k + 0,5)λ.",
+        exp: "Với hai nguồn cùng pha, cực đại giao thoa thỏa mãn d₂ - d₁ = kλ (k ∈ Z)."
+      },
+      {
+        id: "p1_36", part: "p1", type: "mcq",
+        q: "Câu 36 (P1): Giao thoa ở mặt nước với hai nguồn kết hợp A, B dao động cùng pha. Cực tiểu giao thoa nằm tại những điểm có hiệu đường đi của hai sóng từ hai nguồn tới đó bằng",
+        opts: ["A. 2kλ.", "B. (2k + 1)λ.", "C. kλ.", "D. (k + 1/2)λ."],
+        ans: 3,
+        tip: "Cực tiểu = (k + 1/2)λ.",
+        exp: "Điều kiện cực tiểu giao thoa hai nguồn cùng pha là d₂ - d₁ = (k + 1/2)λ."
+      },
+      {
+        id: "p1_37", part: "p1", type: "mcq",
+        q: "Câu 37 (P1): Thí nghiệm Y-âng về giao thoa ánh sáng đơn sắc. Trên màn quan sát, vân sáng bậc 5 cách vân trung tâm 4,5 mm. Khoảng vân giao thoa trên màn là",
+        opts: ["A. 0,65 mm.", "B. 0,90 mm.", "C. 0,45 mm.", "D. 0,40 mm."],
+        ans: 1,
+        tip: "x_s = k·i ⇒ i = 4,5 / 5 = 0,9 mm.",
+        exp: "5i = 4,5 mm ⇒ i = 0,90 mm."
+      },
+      {
+        id: "p1_38", part: "p1", type: "mcq",
+        q: "Câu 38 (P1): Thí nghiệm Y-âng, λ = 600 nm, D = 1200a. Trên màn, khoảng vân giao thoa là",
+        opts: ["A. 0,68 mm.", "B. 0,50 mm.", "C. 0,72 mm.", "D. 0,36 mm."],
+        ans: 2,
+        tip: "i = λ·D/a = 600·10⁻⁹ · 1200 = 0,72 mm.",
+        exp: "i = (600·10⁻⁹ · 1200a) / a = 7,2·10⁻⁴ m = 0,72 mm."
+      },
+      {
+        id: "p1_39", part: "p1", type: "mcq",
+        q: "Câu 39 (P1): Thí nghiệm Y-âng, D = 3 m; a = 1 mm. Tại M cách vân trung tâm 4,5 mm thu được vân tối thứ 3. Bước sóng ánh sáng là",
+        opts: ["A. 0,60 µm.", "B. 0,42 µm.", "C. 0,48 µm.", "D. 0,55 µm."],
+        ans: 0,
+        tip: "Vân tối thứ 3 = 2,5i ⇒ i = 1,8 mm ⇒ λ = ia/D = 0,6 µm.",
+        exp: "2,5i = 4,5 mm ⇒ i = 1,8 mm ⇒ λ = (1,8·1)/3 = 0,60 µm."
+      },
+      {
+        id: "p1_40", part: "p1", type: "mcq",
+        q: "Câu 40 (P1): Thí nghiệm Y-âng, a = 1 mm, D = 1,2 m, khoảng vân i = 0,6 mm. Bước sóng ánh sáng bằng",
+        opts: ["A. 600 nm.", "B. 720 nm.", "C. 480 nm.", "D. 500 nm."],
+        ans: 3,
+        tip: "λ = i·a/D = (0,6·1)/1,2 = 0,5 µm = 500 nm.",
+        exp: "λ = (0,6·1)/1,2 = 0,5 µm = 500 nm."
+      },
+
+      // ===== PHẦN 2: TRẮC NGHIỆM ĐÚNG / SAI =====
+      {
+        id: "p2_1", part: "p2", type: "tf",
+        q: "Câu 1 (P2): Cho các phát biểu sau về dao động, phát biểu nào đúng, phát biểu nào sai?",
+        items: [
+          { t: "a. Dao động tuần hoàn đơn giản nhất là dao động điều hòa.", ans: true },
+          { t: "b. Dao động điều hòa là dao động trong đó li độ của vật là một hàm sin hay hàm tan theo thời gian.", ans: false },
+          { t: "c. Phương trình được mô tả dưới dạng x = Acos(ωt + φ) được gọi là phương trình dao động điều hòa.", ans: true },
+          { t: "d. Đại lượng (ωt + φ) được gọi là pha ban đầu của dao động.", ans: false }
+        ],
+        tip: "b sai vì hàm sin/COS (không phải tan). d sai vì (ωt + φ) là pha dao động.",
+        exp: "a) Đúng. b) Sai: hàm sin/cos. c) Đúng. d) Sai: pha ban đầu là φ."
+      },
+      {
+        id: "p2_2", part: "p2", type: "tf",
+        q: "Câu 2 (P2): Một vật dao động điều hòa với phương trình x = 2cos(2πt - π/6) (cm).",
+        items: [
+          { t: "a. Biên độ dao động điều hòa của vật là 2 cm.", ans: true },
+          { t: "b. Chu kì dao động của phương trình là 2 s.", ans: false },
+          { t: "c. Chiều dài quỹ đạo 8 cm.", ans: false },
+          { t: "d. Li độ của vật ở thời điểm t = 1 s là √3 cm.", ans: true }
+        ],
+        tip: "A = 2 cm; T = 2π/ω = 1 s; L = 2A = 4 cm.",
+        exp: "a) Đúng. b) Sai (T = 1 s). c) Sai (L = 4 cm). d) Đúng (x = 2cos(-π/6) = √3 cm)."
+      },
+      {
+        id: "p2_3", part: "p2", type: "tf",
+        q: "Câu 3 (P2): Một máy cơ khí dao động điều hòa với phương trình x = 2cos(180πt) (mm) (t đo bằng s).",
+        items: [
+          { t: "a. Quãng đường vật dao động đi được trong một chu kì là 8 cm.", ans: false },
+          { t: "b. Tần số của dao động là 90 Hz.", ans: true },
+          { t: "c. Phương trình vận tốc của vật dao động là v = -360πcos(180πt) (mm/s).", ans: false },
+          { t: "d. Phương trình gia tốc của vật dao động là a = -64800π²cos(180πt) (mm/s²).", ans: true }
+        ],
+        tip: "Đơn vị mm nên S = 4A = 8 mm (không phải cm). Đạo hàm cos ra -sin.",
+        exp: "a) Sai (S = 8 mm). b) Đúng (f = 90 Hz). c) Sai (v = -360πsin(180πt) mm/s). d) Đúng."
+      },
+      {
+        id: "p2_4", part: "p2", type: "tf",
+        q: "Câu 4 (P2): Một vật dao động điều hòa với ω = 10 rad/s. Khi x = 3 cm thì v = 40 cm/s.",
+        items: [
+          { t: "a. Khi vật qua vị trí có li độ x = 2,5 cm thì gia tốc là 250 cm/s².", ans: false },
+          { t: "b. Dao động của vật có biên độ là 5 cm.", ans: true },
+          { t: "c. Tốc độ cực đại của vật là 50 cm/s.", ans: true },
+          { t: "d. Gia tốc của vật có giá trị lớn nhất là 500 cm/s².", ans: true }
+        ],
+        tip: "a = -ω²x = -250 cm/s² (chú ý dấu trừ).",
+        exp: "a) Sai (a = -250 cm/s²). b) Đúng (A = 5 cm). c) Đúng (vmax = 50 cm/s). d) Đúng (amax = 500 cm/s²)."
+      },
+      {
+        id: "p2_5", part: "p2", type: "tf",
+        q: "Câu 5 (P2): Sóng hình sin f = 15 Hz truyền trên dây nằm ngang (đỉnh ở x = 3 cm, biên 20 cm; đáy ở x = 11 cm, -20 cm).",
+        items: [
+          { t: "a. Biên độ của sóng bằng 20 cm.", ans: true },
+          { t: "b. Quãng đường mà sóng truyền đi được trong 1 chu kì bằng 8,0 cm.", ans: false },
+          { t: "c. Tốc độ truyền sóng trên sợi dây bằng 240 cm/s.", ans: true },
+          { t: "d. Tỉ số tốc độ cực đại của một phần tử trên dây và tốc độ truyền sóng bằng 10.", ans: false }
+        ],
+        tip: "λ/2 = 11 - 3 = 8 cm ⇒ λ = 16 cm.",
+        exp: "a) Đúng. b) Sai (λ = 16 cm). c) Đúng (v = 16·15 = 240 cm/s). d) Sai (vmax/v = 5π/2)."
+      },
+      {
+        id: "p2_6", part: "p2", type: "tf",
+        q: "Câu 6 (P2): Cho các phát biểu sau về sóng cơ học, phát biểu nào đúng, phát biểu nào sai?",
+        items: [
+          { t: "a. Sóng cơ là những dao động cơ lan truyền trong một môi trường chân không.", ans: false },
+          { t: "b. Bước sóng là khoảng cách giữa hai điểm gần nhau nhất trên cùng một phương truyền sóng và dao động ngược pha.", ans: false },
+          { t: "c. Tốc độ truyền sóng là tốc độ lan truyền của phần tử sóng.", ans: false },
+          { t: "d. Cường độ sóng là năng lượng sóng được truyền qua một đơn vị diện tích đặt vuông góc với phương truyền sóng trong một đơn vị thời gian.", ans: true }
+        ],
+        tip: "Sóng cơ: không truyền chân không; λ là 2 điểm CÙNG pha.",
+        exp: "a) Sai. b) Sai (phải cùng pha). c) Sai (là tốc độ truyền pha dao động). d) Đúng."
+      },
+      {
+        id: "p2_7", part: "p2", type: "tf",
+        q: "Câu 7 (P2): Cá heo phát ra sóng âm tần số 250 kHz. Tốc độ âm trong nước là 1500 m/s.",
+        items: [
+          { t: "a. Sóng âm do cá heo phát ra là sóng siêu âm.", ans: true },
+          { t: "b. Con người có thể nghe được sóng siêu âm.", ans: false },
+          { t: "c. Bước sóng của sóng âm do cá heo phát ra là 0,6 cm.", ans: true },
+          { t: "d. Dãy đá ngầm trước hướng bơi: thời gian phát và nhận tín hiệu là 5 s, cá heo bơi 72 km/h (20 m/s). Khoảng cách từ cá heo tới dãy đá ngầm ngay khi nhận tín hiệu là 3,8 km.", ans: false }
+        ],
+        tip: "d = (v_âm·t - v_cá·t)/2 = (7500 - 100)/2 = 3700 m = 3,7 km.",
+        exp: "a) Đúng. b) Sai. c) Đúng (λ = 0,6 cm). d) Sai (3,7 km)."
+      }
+    ];
+
+    let questions = [...RAW_QUESTIONS];
+    let filter = "all";
+    let wrongMode = false;
+    let state = {};
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function shuffleQuestions() {
+      questions = shuffleArray(questions);
+      render();
+    }
+
+    function setFilter(f) {
+      filter = f;
+      document.getElementById("tabAll").classList.toggle("active", f === "all");
+      document.getElementById("tabP1").classList.toggle("active", f === "p1");
+      document.getElementById("tabP2").classList.toggle("active", f === "p2");
+      render();
+    }
+
+    function toggleWrongMode() {
+      wrongMode = !wrongMode;
+      const btn = document.getElementById("btnRetryWrong");
+      btn.classList.toggle("primary", wrongMode);
+      render();
+    }
+
+    function resetAll() {
+      state = {};
+      wrongMode = false;
+      document.getElementById("btnRetryWrong").classList.remove("primary");
+      render();
+    }
+
+    function updateStats() {
+      let done = 0, right = 0, wrong = 0;
+      for (const q of RAW_QUESTIONS) {
+        const s = state[q.id];
+        if (!s || !s.answered) continue;
+        done++;
+        if (s.correct) right++; else wrong++;
+      }
+      document.getElementById("statDone").textContent = done;
+      document.getElementById("statRight").textContent = right;
+      document.getElementById("statWrong").textContent = wrong;
+      document.getElementById("btnRetryWrong").textContent =
+        wrongMode ? `← Quay lại tất cả (đang lọc ${wrong} câu sai)` : `❌ Làm lại câu sai (${wrong})`;
+    }
+
+    function answerMCQ(qid, optIdx) {
+      const q = RAW_QUESTIONS.find(x => x.id === qid);
+      state[qid] = { answered: true, correct: optIdx === q.ans, chosen: optIdx };
+      render();
+    }
+
+    function answerTF(qid, itemIdx, val) {
+      const q = RAW_QUESTIONS.find(x => x.id === qid);
+      if (!state[qid]) state[qid] = { answered: false, correct: false, chosen: {} };
+      state[qid].chosen[itemIdx] = val;
+      if (Object.keys(state[qid].chosen).length === q.items.length) {
+        state[qid].answered = true;
+        state[qid].correct = q.items.every((it, i) => state[qid].chosen[i] === it.ans);
+      }
+      render();
+    }
+
+    function render() {
+      updateStats();
+      const area = document.getElementById("quizArea");
+      let list = questions.filter(q => filter === "all" ? true : q.part === filter);
+      if (wrongMode) {
+        list = list.filter(q => state[q.id] && state[q.id].answered && !state[q.id].correct);
+      }
+      if (list.length === 0) {
+        area.innerHTML = `<div class="empty">${wrongMode ? "🎉 Bạn chưa có câu nào sai ở mục này!" : "Không có câu hỏi."}</div>`;
+        return;
+      }
+
+      area.innerHTML = list.map(q => {
+        const s = state[q.id];
+        const partLabel = q.part === "p1" ? "Phần 1 • Nhiều lựa chọn" : "Phần 2 • Đúng / Sai";
+        let body = "";
+
+        if (q.type === "mcq") {
+          body = `<div class="options">` + q.opts.map((opt, i) => {
+            let cls = "opt";
+            if (s && s.answered) {
+              if (i === q.ans) cls += " correct";
+              else if (i === s.chosen && i !== q.ans) cls += " wrong";
+            }
+            return `<button class="${cls}" ${s && s.answered ? "disabled" : ""} onclick="answerMCQ('${q.id}', ${i})">${opt}</button>`;
+          }).join("") + `</div>`;
+        } else {
+          body = q.items.map((it, i) => {
+            const c = s && s.chosen ? s.chosen[i] : undefined;
+            const answeredThis = c !== undefined;
+            const trueCls = answeredThis ? (it.ans === true ? "correct" : (c === true ? "wrong" : "")) : "";
+            const falseCls = answeredThis ? (it.ans === false ? "correct" : (c === false ? "wrong" : "")) : "";
+            return `
+              <div class="tf-row">
+                <div class="tf-text">${it.t}</div>
+                <div class="tf-btns">
+                  <button class="tf-btn ${trueCls}" ${answeredThis ? "disabled" : ""} onclick="answerTF('${q.id}', ${i}, true)">Đúng</button>
+                  <button class="tf-btn ${falseCls}" ${answeredThis ? "disabled" : ""} onclick="answerTF('${q.id}', ${i}, false)">Sai</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const showExp = s && s.answered;
+        return `
+          <div class="q-card">
+            <span class="badge ${wrongMode ? 'mode-wrong' : ''}">${partLabel}</span>
+            <div class="q-title">${q.q}</div>
+            ${body}
+            <div class="explain ${showExp ? 'show' : ''}">
+              <div class="tip">💡 Mẹo nhớ: ${q.tip}</div>
+              <div><b>Giải thích:</b> ${q.exp}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    render();
+  </script>
+</body>
+</html>
